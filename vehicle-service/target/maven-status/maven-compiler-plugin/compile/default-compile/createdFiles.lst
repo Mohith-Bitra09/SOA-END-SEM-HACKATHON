@@ -1,0 +1,7 @@
+com\driveease\vehicle\entity\Vehicle$VehicleBuilder.class
+com\driveease\vehicle\VehicleServiceApplication.class
+com\driveease\vehicle\controller\VehicleController.class
+com\driveease\vehicle\repository\VehicleRepository.class
+com\driveease\vehicle\entity\Vehicle.class
+com\driveease\vehicle\config\DataInitializer.class
+com\driveease\vehicle\service\VehicleService.class
