@@ -1,0 +1,264 @@
+{
+  "info": {
+    "_postman_id": "driveease-collection-v1",
+    "name": "DriveEase Microservices API",
+    "description": "Complete collection for DriveEase Fleet Platform (Gateway on port 8080)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080/api",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Auth - Register User",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"johndoe\",\n  \"email\": \"john@example.com\",\n  \"password\": \"password123\",\n  \"role\": \"ROLE_USER\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/auth/register",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "register"
+          ]
+        },
+        "description": "Registers a new user and returns JWT token"
+      },
+      "response": []
+    },
+    {
+      "name": "2. Auth - Login User (Auto-saves Token)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "var jsonData = pm.response.json();",
+              "if (jsonData.token) {",
+              "    pm.collectionVariables.set(\"token\", jsonData.token);",
+              "    console.log(\"Saved JWT token to collection variable: token\");",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"johndoe\",\n  \"password\": \"password123\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "login"
+          ]
+        },
+        "description": "Logs in the user. Automatically saves token to {{token}} variable."
+      },
+      "response": []
+    },
+    {
+      "name": "3. Vehicles - List All Fleet (Public)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/vehicles",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "vehicles"
+          ]
+        },
+        "description": "Public unauthenticated endpoint to list all vehicles"
+      },
+      "response": []
+    },
+    {
+      "name": "4. Vehicles - Get Vehicle By ID (Public)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/vehicles/1",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "vehicles",
+            "1"
+          ]
+        },
+        "description": "Public unauthenticated endpoint to get vehicle details"
+      },
+      "response": []
+    },
+    {
+      "name": "5. Vehicles - Add New Vehicle (Protected - Requires JWT)",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"make\": \"BMW\",\n  \"model\": \"M4 Competition\",\n  \"licensePlate\": \"BMW-999-NY\",\n  \"category\": \"LUXURY\",\n  \"status\": \"AVAILABLE\",\n  \"dailyRate\": 180.00\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/vehicles",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "vehicles"
+          ]
+        },
+        "description": "Adds a vehicle to fleet. Requires Bearer Token."
+      },
+      "response": []
+    },
+    {
+      "name": "6. Bookings - Create Booking (Protected - OpenFeign call to Vehicle)",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"vehicleId\": 1,\n  \"startDate\": \"2026-11-01\",\n  \"endDate\": \"2026-11-05\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/bookings",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "bookings"
+          ]
+        },
+        "description": "Creates booking for vehicle 1. Inter-service call verifies availability and marks vehicle as BOOKED."
+      },
+      "response": []
+    },
+    {
+      "name": "7. Bookings - Get User Bookings (Protected)",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/bookings/user/johndoe",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "bookings",
+            "user",
+            "johndoe"
+          ]
+        },
+        "description": "Fetches all reservations for user 'johndoe'"
+      },
+      "response": []
+    },
+    {
+      "name": "8. Bookings - Cancel Booking (Protected - Resets Vehicle)",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "PUT",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/bookings/1/cancel",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "bookings",
+            "1",
+            "cancel"
+          ]
+        },
+        "description": "Cancels booking and marks vehicle back to AVAILABLE via OpenFeign"
+      },
+      "response": []
+    }
+  ]
+}
